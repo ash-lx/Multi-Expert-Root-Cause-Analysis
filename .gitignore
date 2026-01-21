@@ -1,0 +1,10 @@
+.env
+.cache/
+venv/
+.venv/
+__pycache__/
+*.pyc
+last_analysis.json
+last_error.txt
+last_llm_parse_error_*.txt
+archive

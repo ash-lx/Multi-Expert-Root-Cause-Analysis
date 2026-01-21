@@ -1,0 +1,41 @@
+{
+  "problem": "Enterprise customers are churning after ~8–10 months. Activation is strong, but active usage declines from ~100% to ~40% by month 10. The team needs a root cause analysis and a prioritized plan to reduce churn.",
+  "time_window": "Last 2 quarters (cohort retention and usage by month available)",
+  "impact_metric": {
+    "metric": "logo_retention_12m",
+    "baseline": "82% (cohorts from 12–18 months ago)",
+    "current": "68% (cohorts from last 2 quarters)"
+  },
+  "context": {
+    "business_model": "B2B SaaS (project/workflow management) selling to mid-market + enterprise",
+    "deployment": "Cloud, multi-tenant",
+    "typical_customer": "300–2,000 seats; rollout starts with 30–100 seats",
+    "constraints": [
+      "2 engineers available for retention work this quarter",
+      "Cannot materially change core pricing in the next 60 days",
+      "SOC2 compliance required; security reviews are slow"
+    ]
+  },
+  "signals": {
+    "usage_pattern": "Seat count grows first 2–3 months then plateaus; DAU/WAU declines after month 5–6",
+    "top_complaints": [
+      "SSO/SCIM setup is painful and takes weeks",
+      "Reporting/ROI dashboards are weak for execs",
+      "Workflow fit breaks as teams scale beyond ~200 seats"
+    ]
+  },
+  "recent_changes": [
+    "Major UI redesign shipped ~4 months ago",
+    "New competitor launched an enterprise-focused offering ~6 months ago",
+    "Customer success team changed onboarding playbook ~3 months ago"
+  ],
+  "available_data": [
+    "Cohort retention by month",
+    "DAU/WAU by account",
+    "Feature adoption events",
+    "Support tickets tagged by category",
+    "Onboarding milestones completion times (SSO, integrations, training)"
+  ],
+  "stakeholder_goal": "Increase 12-month logo retention back to 80%+ over the next 2 quarters."
+}
+

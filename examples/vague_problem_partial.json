@@ -1,0 +1,19 @@
+{
+  "problem": "Sales are down and everyone is blaming marketing. We need to understand what’s actually going on and what to do next.",
+  "time_window": "Last 8 weeks",
+  "impact_metric": {
+    "metric": "weekly_revenue",
+    "baseline": "$120k/week (prior 12-week avg)",
+    "current": "$90k/week (last 4-week avg)"
+  },
+  "context": {
+    "business_model": "B2B services (lead-gen via inbound + outbound)",
+    "constraints": [
+      "Cannot increase paid ad spend for 30 days",
+      "Sales headcount unchanged",
+      "Must avoid discounting more than 10%"
+    ]
+  },
+  "notes": "We do not have clean attribution. CRM stages exist but definitions are inconsistent. The team is unsure what changed."
+}
+

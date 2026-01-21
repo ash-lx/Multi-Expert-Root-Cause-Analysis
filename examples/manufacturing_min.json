@@ -1,0 +1,33 @@
+{
+  "problem": "A manufacturing plant has seen a ~25% drop in output over the last 3 months (units/day). Management suspects a mix of equipment downtime and process instability, but the cause is unclear.",
+  "time_window": "Last 3 months (rolling weekly trend available)",
+  "impact_metric": {
+    "metric": "units_per_day",
+    "baseline": "1,000 units/day (prior 6 months avg)",
+    "current": "750 units/day (last 4 weeks avg)"
+  },
+  "context": {
+    "industry": "Discrete manufacturing (metal components)",
+    "plant_size": "120 employees, 2 shifts",
+    "product_mix": "3 primary SKUs; mix shifted toward SKU-B in last quarter",
+    "constraints": [
+      "No capex for new machines this quarter",
+      "Max planned downtime for investigations: 6 hours/week",
+      "Quality cannot drop below customer spec; scrap has cost impact"
+    ]
+  },
+  "recent_changes": [
+    "Preventive maintenance schedule reduced from weekly to biweekly ~10 weeks ago",
+    "New supplier introduced for a key raw material for SKU-B ~8 weeks ago",
+    "Two experienced operators moved to a new line; new hires ramping on the main line"
+  ],
+  "available_data": [
+    "Daily output by line",
+    "Downtime logs (reason codes are inconsistent)",
+    "Scrap/rework rates by SKU (weekly)",
+    "Maintenance tickets (free-text descriptions)",
+    "Shift staffing levels"
+  ],
+  "stakeholder_goal": "Recover output back to ~1,000 units/day within 6 weeks without increasing defect rate."
+}
+
