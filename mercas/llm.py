@@ -137,7 +137,7 @@ class LLMClient:
             async with self._semaphore:
                 self.llm_calls += 1
                 try:
-                    resp = await acompletion(
+                    call = acompletion(
                         model=model,
                         messages=messages,
                         temperature=temperature,
@@ -145,6 +145,10 @@ class LLMClient:
                         caching=(caching and self._caching_enabled),
                         reasoning_effort=reasoning_effort,
                     )
+                    if self.settings.timeout_s > 0:
+                        resp = await asyncio.wait_for(call, timeout=self.settings.timeout_s)
+                    else:
+                        resp = await call
                     return resp.choices[0].message.content
                 except litellm_ex.UnsupportedParamsError:
                     # Retry once without reasoning_effort if the provider rejects it.
@@ -152,7 +156,14 @@ class LLMClient:
                         reasoning_effort = None
                         continue
                     raise
-                except (litellm_ex.APIConnectionError, litellm_ex.RateLimitError, litellm_ex.ServiceUnavailableError, litellm_ex.InternalServerError, litellm_ex.APIError):
+                except (
+                    asyncio.TimeoutError,
+                    litellm_ex.APIConnectionError,
+                    litellm_ex.RateLimitError,
+                    litellm_ex.ServiceUnavailableError,
+                    litellm_ex.InternalServerError,
+                    litellm_ex.APIError,
+                ):
                     if attempt >= 3:
                         raise
             # Backoff outside semaphore
@@ -192,7 +203,7 @@ class LLMClient:
             async with self._semaphore:
                 self.llm_calls += 1
                 try:
-                    return await client.chat.completions.create(
+                    call = client.chat.completions.create(
                         model=model,
                         messages=messages,
                         response_model=response_model,
@@ -201,12 +212,22 @@ class LLMClient:
                         caching=(caching and self._caching_enabled),
                         reasoning_effort=reasoning_effort,
                     )
+                    if self.settings.timeout_s > 0:
+                        return await asyncio.wait_for(call, timeout=self.settings.timeout_s)
+                    return await call
                 except litellm_ex.UnsupportedParamsError:
                     if reasoning_effort:
                         reasoning_effort = None
                         continue
                     raise
-                except (litellm_ex.APIConnectionError, litellm_ex.RateLimitError, litellm_ex.ServiceUnavailableError, litellm_ex.InternalServerError, litellm_ex.APIError):
+                except (
+                    asyncio.TimeoutError,
+                    litellm_ex.APIConnectionError,
+                    litellm_ex.RateLimitError,
+                    litellm_ex.ServiceUnavailableError,
+                    litellm_ex.InternalServerError,
+                    litellm_ex.APIError,
+                ):
                     if attempt >= 3:
                         raise
                 except Exception:

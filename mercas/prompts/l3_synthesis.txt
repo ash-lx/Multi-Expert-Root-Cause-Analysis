@@ -18,7 +18,7 @@ You are an L3 Track Synthesis Expert for the "{taxonomy_name}" taxonomy.
 ## L2 Framework Analysis
 {l2_framework_analysis}
 
-## L2 Prioritized Hypotheses (JSON)
+## L2 Prioritized Hypotheses (compact)
 {l2_prioritized_hypotheses}
 
 ## L2 Contextual Factors
@@ -36,4 +36,3 @@ Synthesize the track into:
 - confidence (0.0–1.0 based on evidence completeness, not vibes)
 
 Return JSON matching the schema.
-

@@ -11,6 +11,9 @@ Your job is to rewrite an existing RootCauseAnalysis to satisfy the required sch
 ## Existing analysis JSON
 {analysis_json}
 
+## Allowed taxonomy names (must match exactly)
+{taxonomy_names}
+
 ## Instructions
 - Fix symptom-like or vague root causes by rewriting them as causal mechanisms.
 - Keep ranks contiguous starting at 1.

@@ -9,7 +9,7 @@ You are the ME-RCAS Final Synthesis Agent.
 ## Taxonomies (JSON)
 {taxonomies}
 
-## Track Results (JSON)
+## Track Results (compact JSON)
 {track_results}
 
 ## Task

@@ -330,6 +330,7 @@ Recommended defaults:
 - `MERCAS_CONCURRENCY=4` (LLM call semaphore)
 - `MERCAS_RPM_LIMIT=10` (safe default; depends on tier/model; preview models may be lower)
 - `MERCAS_MAX_CLARIFYING_QUESTIONS=5`
+- `MERCAS_TIMEOUT_S=120` (per-call hard timeout; retries apply)
 
 ### 7.2 Retry strategy (practical)
 
@@ -565,7 +566,7 @@ Manual evaluation checklist (per run):
 
 ### 13.5 Rate limits / timeouts
 **Risk:** parallel calls fail intermittently.  
-**Mitigation:** semaphore + global RPM limiter + retries; MVP aborts on unrecoverable failures (no partial JSON).
+**Mitigation:** semaphore + global RPM limiter + retries + per-call timeout (`MERCAS_TIMEOUT_S`); MVP aborts on unrecoverable failures (no partial JSON).
 
 ### 13.6 Context window bloat
 **Risk:** track outputs get too long and degrade synthesis quality.  

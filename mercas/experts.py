@@ -5,6 +5,18 @@ from mercas.models import L1CoreAnalysis, L2DeepAnalysis, L3TrackSynthesis, Taxo
 from mercas.prompts import format_prompt, load_prompt
 
 
+def _format_l2_hypotheses_compact(l2: L2DeepAnalysis, *, max_items: int = 6) -> str:
+    lines: list[str] = []
+    for hyp in l2.prioritized_hypotheses[:max(1, max_items)]:
+        lines.append(
+            f"- {hyp.hypothesis} (likelihood={hyp.likelihood}, impact={hyp.impact}, evidence={hyp.evidence_strength})"
+        )
+        if hyp.tests:
+            t = hyp.tests[0]
+            lines.append(f"  - test: {t.test} (effort={t.effort})")
+    return "\n".join(lines) if lines else "- (none)"
+
+
 async def run_l1(llm: LLMClient, problem_context: str, taxonomy: Taxonomy) -> L1CoreAnalysis:
     template = load_prompt("l1_core")
     prompt = format_prompt(
@@ -55,7 +67,7 @@ async def run_l3(
         l1_hypotheses="\n".join(f"- {h}" for h in l1.initial_hypotheses),
         l1_gaps="\n".join(f"- {g}" for g in l1.evidence_gaps),
         l2_framework_analysis=l2.framework_analysis,
-        l2_prioritized_hypotheses=l2.model_dump_json(indent=2),
+        l2_prioritized_hypotheses=_format_l2_hypotheses_compact(l2),
         l2_contextual_factors="\n".join(f"- {c}" for c in l2.contextual_factors),
         l2_risk_factors="\n".join(f"- {r}" for r in l2.risk_factors),
     )

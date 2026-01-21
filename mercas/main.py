@@ -5,6 +5,7 @@ import asyncio
 import json
 import sys
 import os
+import traceback
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -89,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"\nSaved: {args.output}")
         return 0
     except Exception as e:
-        Path("last_error.txt").write_text(str(e) + "\n", encoding="utf-8")
+        Path("last_error.txt").write_text(traceback.format_exc(), encoding="utf-8")
         print(f"Error: {e}", file=sys.stderr)
         print("Wrote diagnostics to last_error.txt", file=sys.stderr)
         return 1

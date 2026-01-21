@@ -27,8 +27,20 @@ async def decompose(llm: LLMClient, problem_context: ProblemContext) -> Decompos
 
 
 def _format_tracks_for_prompt(track_results: Sequence[TrackResult]) -> str:
-    # JSON is easiest to consume and least ambiguous.
-    payload = [tr.model_dump() for tr in track_results]
+    # Keep this compact: final synthesis needs the track *conclusions*, not every intermediate artifact.
+    payload: list[dict[str, object]] = []
+    for tr in track_results:
+        payload.append(
+            {
+                "taxonomy": tr.taxonomy_name,
+                "best_explanation": tr.l3.best_explanation,
+                "top_hypotheses": tr.l3.top_hypotheses,
+                "assumptions": tr.l3.assumptions,
+                "next_tests": [{"test": t.test, "effort": t.effort} for t in tr.l3.next_tests],
+                "confidence": tr.l3.confidence,
+                "evidence_gaps": tr.l1.evidence_gaps,
+            }
+        )
     return json.dumps(payload, indent=2, ensure_ascii=False)
 
 
@@ -65,6 +77,7 @@ async def repair_analysis(
     prompt = format_prompt(
         template,
         problem_context=problem_context.normalized_context,
+        taxonomy_names=json.dumps([t.name for t in analysis.taxonomies], indent=2, ensure_ascii=False),
         issues="\n".join(f"- [{i.code}] {i.message}" for i in issues),
         analysis_json=analysis.model_dump_json(indent=2),
     )
@@ -103,9 +116,20 @@ async def analyze(
     decomposition = await decompose(llm, ctx)
 
     # Tracks (parallel)
-    track_results = await asyncio.gather(
-        *[run_track(llm, ctx.normalized_context, taxonomy) for taxonomy in decomposition.taxonomies]
-    )
+    track_tasks = [
+        asyncio.create_task(run_track(llm, ctx.normalized_context, taxonomy), name=f"track:{taxonomy.name}")
+        for taxonomy in decomposition.taxonomies
+    ]
+    done, pending = await asyncio.wait(track_tasks, return_when=asyncio.FIRST_EXCEPTION)
+    failed = [t for t in done if t.exception() is not None]
+    if failed:
+        for t in pending:
+            t.cancel()
+        await asyncio.gather(*pending, return_exceptions=True)
+        names = ", ".join(t.get_name() for t in failed)
+        raise RuntimeError(f"Track(s) failed: {names}") from failed[0].exception()
+
+    track_results = [t.result() for t in track_tasks]
 
     # Synthesis
     analysis = await synthesize(llm, ctx, decomposition, track_results)

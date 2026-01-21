@@ -45,6 +45,7 @@ python -m mercas --input examples/saas_churn_min.json --output last_analysis.jso
 - `MERCAS_CONCURRENCY` (default: `4`)
 - `MERCAS_RPM_LIMIT` (default: `10`)
 - `MERCAS_MAX_CLARIFYING_QUESTIONS` (default: `5`)
+- `MERCAS_TIMEOUT_S` (default: `120`)
 
 ## Disclaimer
 
