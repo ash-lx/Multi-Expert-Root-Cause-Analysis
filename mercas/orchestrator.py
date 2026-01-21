@@ -26,10 +26,20 @@ async def decompose(llm: LLMClient, problem_context: ProblemContext) -> Decompos
     return await llm.call_structured(prompt, response_model=Decomposition, label="l10_decompose")
 
 
-def _format_tracks_for_prompt(track_results: Sequence[TrackResult]) -> str:
+def _format_tracks_for_prompt(track_results: Sequence[TrackResult], *, minimal: bool = False) -> str:
     # Keep this compact: final synthesis needs the track *conclusions*, not every intermediate artifact.
     payload: list[dict[str, object]] = []
     for tr in track_results:
+        if minimal:
+            payload.append(
+                {
+                    "taxonomy": tr.taxonomy_name,
+                    "best_explanation": tr.l3.best_explanation,
+                    "top_hypotheses": tr.l3.top_hypotheses,
+                    "confidence": tr.l3.confidence,
+                }
+            )
+            continue
         payload.append(
             {
                 "taxonomy": tr.taxonomy_name,
@@ -59,12 +69,28 @@ async def synthesize(
         track_results=_format_tracks_for_prompt(track_results),
     )
     # Final synthesis JSON can be large; allocate a larger output budget than per-track calls.
-    return await llm.call_structured(
-        prompt,
-        response_model=RootCauseAnalysis,
-        label="final_synthesis",
-        max_tokens=max(5000, llm.settings.max_tokens),
-    )
+    try:
+        return await llm.call_structured(
+            prompt,
+            response_model=RootCauseAnalysis,
+            label="final_synthesis",
+            max_tokens=max(5000, llm.settings.max_tokens),
+        )
+    except ValueError:
+        # If the model truncated JSON or overflowed the context window, retry with an even smaller track payload.
+        minimal_prompt = format_prompt(
+            template,
+            problem_context=problem_context.normalized_context,
+            domain=decomposition.domain.value,
+            taxonomies=json.dumps([t.model_dump() for t in decomposition.taxonomies], indent=2, ensure_ascii=False),
+            track_results=_format_tracks_for_prompt(track_results, minimal=True),
+        )
+        return await llm.call_structured(
+            minimal_prompt,
+            response_model=RootCauseAnalysis,
+            label="final_synthesis_minimal",
+            max_tokens=max(5000, llm.settings.max_tokens),
+        )
 
 
 async def repair_analysis(
