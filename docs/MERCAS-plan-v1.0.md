@@ -325,7 +325,7 @@ Recommended defaults:
 - `MERCAS_MODEL=gemini/gemini-3-flash-preview`
 - `MERCAS_REASONING_EFFORT=low` (see 7.4)
 - `MERCAS_TEMPERATURE=1.0` (Gemini 3 recommendation; avoid < 1.0 unless you’ve validated it)
-- `MERCAS_MAX_TOKENS=2000`
+- `MERCAS_MAX_TOKENS=2000` (per-call; final synthesis/repair uses `max(5000, MERCAS_MAX_TOKENS)` to avoid truncated JSON)
 - `MERCAS_CACHE_DIR=.cache/llm`
 - `MERCAS_CONCURRENCY=4` (LLM call semaphore)
 - `MERCAS_RPM_LIMIT=10` (safe default; depends on tier/model; preview models may be lower)

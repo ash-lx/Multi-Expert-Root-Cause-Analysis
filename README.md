@@ -40,7 +40,7 @@ python -m mercas --input examples/saas_churn_min.json --output last_analysis.jso
 - `MERCAS_MODEL` (default: `gemini/gemini-3-flash-preview`)
 - `MERCAS_REASONING_EFFORT` (default: `low`)
 - `MERCAS_TEMPERATURE` (default: `1.0`)
-- `MERCAS_MAX_TOKENS` (default: `2000`)
+- `MERCAS_MAX_TOKENS` (default: `2000`; final synthesis/repair uses `max(5000, MERCAS_MAX_TOKENS)`)
 - `MERCAS_CACHE_DIR` (default: `.cache/llm`)
 - `MERCAS_CONCURRENCY` (default: `4`)
 - `MERCAS_RPM_LIMIT` (default: `10`)
